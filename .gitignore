@@ -1,0 +1,84 @@
+# ==================================
+# Python virtual environments
+# ==================================
+backend/.venv/
+backend/venv/
+venv/
+env/
+
+# ==================================
+# Local secrets and environment files
+# ==================================
+.env
+.env.*
+!.env.example
+backend/.env
+backend/.env.*
+!backend/.env.example
+
+# ==================================
+# Python-generated files
+# ==================================
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# ==================================
+# Editor and operating-system files
+# ==================================
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ==================================
+# Logs and temporary files
+# ==================================
+*.log
+*.tmp
+*.bak
+
+# ==================================
+# Uploaded documents and private data
+# ==================================
+uploads/
+backend/uploads/
+user_uploads/
+storage/
+private_data/
+
+# ==================================
+# Generated AI and vector database files
+# ==================================
+faiss_index/
+vector_store/
+chroma_db/
+*.index
+
+# ==================================
+# Database and backup files
+# ==================================
+*.sqlite3
+*.db
+*.dump
+*.backup
+
+# ==================================
+# Certificates and private keys
+# ==================================
+*.pem
+*.key
+*.p12
+*.pfx
+
+# ==================================
+# Build and distribution files
+# ==================================
+build/
+dist/
+*.egg-info/

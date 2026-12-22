@@ -1,0 +1,16 @@
+fastapi
+uvicorn[standard]
+groq
+pymongo[srv]
+python-dotenv
+python-multipart
+PyMuPDF
+pytesseract
+Pillow
+sentence-transformers
+faiss-cpu
+numpy
+argon2-cffi
+email-validator
+itsdangerous
+python-docx

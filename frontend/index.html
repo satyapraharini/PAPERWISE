@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="Ask Paperwise anything, explore ideas, or work with your documents."
+    />
+    <title>Paperwise — AI Assistant</title>
+    <link rel="stylesheet" href="/style.css" />
+    <script src="/script.js" defer></script>
+  </head>
+  <body>
+    <div class="app-shell" id="app-shell">
+      <button
+        class="sidebar-scrim"
+        id="sidebar-scrim"
+        type="button"
+        aria-label="Close navigation"
+        tabindex="-1"
+      ></button>
+
+      <aside class="sidebar" id="sidebar" aria-label="Main navigation">
+        <button
+          class="sidebar-collapse"
+          id="sidebar-collapse"
+          type="button"
+          aria-label="Collapse sidebar"
+          aria-expanded="true"
+        >‹</button>
+        <a class="brand" href="/" aria-label="Paperwise home">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none">
+              <path d="M6 3.75h8l4 4v12.5H6z" />
+              <path d="M14 3.75v4h4M9 12h6M9 15.5h6" />
+            </svg>
+          </span>
+          <span class="brand-copy">
+            <strong>Paperwise</strong>
+            <small>YOUR PERSONAL AI</small>
+          </span>
+        </a>
+
+        <button class="new-chat-button" id="new-chat-button" type="button">
+          <span aria-hidden="true">＋</span>
+          New chat
+          <kbd>Ctrl K</kbd>
+        </button>
+
+        <label class="sr-only" for="history-search">Search chats</label>
+        <input
+          class="history-search"
+          id="history-search"
+          type="search"
+          placeholder="Search chats"
+          autocomplete="off"
+        />
+
+        <section class="history-section" aria-labelledby="history-heading">
+          <div class="section-heading">
+            <h2 id="history-heading">Chats</h2>
+          </div>
+          <div class="history-list" id="history-list" aria-live="polite">
+            <p class="sidebar-empty">Loading history…</p>
+          </div>
+        </section>
+
+        <nav class="workspace-nav" aria-label="Workspace">
+          <button class="nav-link" id="settings-button" type="button">
+            <span aria-hidden="true">⚙</span>
+            Settings
+          </button>
+        </nav>
+
+        <div class="sidebar-bottom">
+          <button class="profile-button" id="profile-button" type="button">
+            <span class="profile-avatar" id="profile-avatar">U</span>
+            <span>
+              <strong id="profile-name">User profile</strong>
+              <small id="profile-email"></small>
+            </span>
+          </button>
+          <button class="clear-history-button" id="clear-history-button" type="button">
+            <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+              <path d="M4.5 6h11M8 6V4.5h4V6m2.5 0-.6 9.5H6.1L5.5 6m2.8 2.5v4m3.4-4v4" />
+            </svg>
+            Clear chat history
+          </button>
+          <button class="logout-button" id="logout-button" type="button">Logout</button>
+        </div>
+      </aside>
+
+      <main class="main-panel" id="conversation">
+        <header class="topbar">
+          <div class="topbar-left">
+            <button
+              class="mobile-menu-button"
+              id="mobile-menu-button"
+              type="button"
+              aria-label="Open navigation"
+              aria-expanded="false"
+            >
+              <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                <path d="M3.5 5.5h13m-13 4.5h13m-13 4.5h13" />
+              </svg>
+            </button>
+            <span class="topbar-context">Your learning space</span>
+            <span class="topbar-divider">/</span>
+            <span class="topbar-current">AI Assistant</span>
+          </div>
+          <div class="topbar-right">
+            <span class="connection-status" id="connection-status">
+              <span class="status-dot"></span>
+              Checking connection
+            </span>
+            <button
+              class="theme-toggle"
+              id="theme-toggle"
+              type="button"
+              aria-label="Switch to dark theme"
+              title="Switch to dark theme"
+            >◐</button>
+            <button class="top-new-chat" id="top-new-chat-button" type="button">
+              <span aria-hidden="true">＋</span> New chat
+            </button>
+          </div>
+        </header>
+
+        <section class="conversation-area" aria-label="Conversation">
+          <div class="conversation-scroll" id="conversation-scroll">
+            <section class="welcome" id="welcome" aria-labelledby="welcome-title">
+              <div class="welcome-emblem" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none">
+                  <path d="M6 3.75h8l4 4v12.5H6z" />
+                  <path d="M14 3.75v4h4M9 12h6M9 15.5h4" />
+                  <path d="m16.5 13.5.6 1.3 1.4.6-1.4.6-.6 1.4-.6-1.4-1.4-.6 1.4-.6z" />
+                </svg>
+              </div>
+              <p class="welcome-eyebrow">PAPERWISE PERSONAL ASSISTANT</p>
+              <h1 id="welcome-title">What can I help with?</h1>
+              <p class="welcome-description">
+                Ask a question, explore an idea, or attach a file to get started.
+              </p>
+              <div class="suggestions" aria-label="Suggested questions">
+                <button class="suggestion-card" type="button" data-prompt="Teach me something new about a topic I choose. Start by asking what I’m curious about.">
+                  <span class="suggestion-icon mint" aria-hidden="true">✦</span>
+                  <span class="suggestion-copy">
+                    <strong>Learn something new</strong>
+                    <small>Explore a topic step by step</small>
+                  </span>
+                  <span class="suggestion-arrow" aria-hidden="true">↗</span>
+                </button>
+                <button class="suggestion-card" type="button" data-prompt="Help me write something. Ask what I’m creating and the tone I want.">
+                  <span class="suggestion-icon lemon" aria-hidden="true">◷</span>
+                  <span class="suggestion-copy">
+                    <strong>Write something</strong>
+                    <small>Draft, refine, or rewrite</small>
+                  </span>
+                  <span class="suggestion-arrow" aria-hidden="true">↗</span>
+                </button>
+                <button class="suggestion-card" type="button" data-prompt="Help me with a coding problem. Ask me to share the language, code, and error if needed.">
+                  <span class="suggestion-icon lilac" aria-hidden="true">↗</span>
+                  <span class="suggestion-copy">
+                    <strong>Help me with coding</strong>
+                    <small>Explain, debug, or build</small>
+                  </span>
+                  <span class="suggestion-arrow" aria-hidden="true">↗</span>
+                </button>
+                <button class="suggestion-card" type="button" data-prompt="Analyze the selected document(s) and summarize their main ideas, evidence, and open questions.">
+                  <span class="suggestion-icon peach" aria-hidden="true">▤</span>
+                  <span class="suggestion-copy">
+                    <strong>Analyze a document</strong>
+                    <small>Find key details and patterns</small>
+                  </span>
+                  <span class="suggestion-arrow" aria-hidden="true">↗</span>
+                </button>
+                <button class="suggestion-card" type="button" data-prompt="Help me plan my day. Ask about my priorities, available time, and breaks.">
+                  <span class="suggestion-icon mint" aria-hidden="true">◷</span>
+                  <span class="suggestion-copy">
+                    <strong>Plan my day</strong>
+                    <small>Build a realistic schedule</small>
+                  </span>
+                  <span class="suggestion-arrow" aria-hidden="true">↗</span>
+                </button>
+                <button class="suggestion-card" type="button" data-prompt="Summarize the selected document(s) into a concise overview and important takeaways.">
+                  <span class="suggestion-icon lilac" aria-hidden="true">▤</span>
+                  <span class="suggestion-copy">
+                    <strong>Summarize a document</strong>
+                    <small>Get the essential points</small>
+                  </span>
+                  <span class="suggestion-arrow" aria-hidden="true">↗</span>
+                </button>
+              </div>
+            </section>
+            <div class="message-list" id="messages" aria-live="polite"></div>
+          </div>
+
+          <button
+            class="scroll-to-bottom"
+            id="scroll-to-bottom"
+            type="button"
+            aria-label="Scroll to latest message"
+            hidden
+          >↓</button>
+
+          <div class="composer-area">
+            <p class="status-message" id="status-message" role="status" aria-live="polite"></p>
+            <form class="composer" id="chat-form">
+              <input
+                id="file-input"
+                class="sr-only"
+                type="file"
+                accept=".pdf,.txt,.md,.csv,.docx,.bmp,.jpg,.jpeg,.png,.tif,.tiff,.webp,application/pdf,text/plain,text/markdown,text/csv,application/vnd.openxmlformats-officedocument.wordprocessingml.document,image/bmp,image/jpeg,image/png,image/tiff,image/webp"
+                multiple
+                tabindex="-1"
+                aria-hidden="true"
+              />
+              <div class="attachment-list" id="attachment-list" aria-live="polite"></div>
+              <div class="upload-queue" id="upload-queue" aria-live="polite"></div>
+              <div class="composer-input-row">
+                <button
+                  class="attach-button"
+                  id="attach-button"
+                  type="button"
+                  aria-label="Attach files"
+                  title="Attach files"
+                >
+                  <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                    <path d="m7.2 10.9 5.2-5.2a2.1 2.1 0 0 1 3 3l-6.7 6.7a3.7 3.7 0 0 1-5.2-5.2l6.6-6.6" />
+                  </svg>
+                </button>
+                <label class="sr-only" for="message-input">Write your message</label>
+                <textarea
+                  id="message-input"
+                  name="message"
+                  rows="1"
+                  maxlength="4000"
+                  placeholder="Ask anything, or attach files to explore their contents…"
+                  required
+                ></textarea>
+                <button
+                  class="stop-button"
+                  id="stop-button"
+                  type="button"
+                  aria-label="Stop generating"
+                  hidden
+                >Stop</button>
+                <button
+                  class="send-button"
+                  id="send-button"
+                  type="submit"
+                  aria-label="Send message"
+                  disabled
+                >
+                  <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                    <path d="m4 10 12-6-4 12-2.2-5.8L4 10Z" />
+                    <path d="m9.8 10.2 3.4-3.4" />
+                  </svg>
+                </button>
+              </div>
+              <div class="composer-tools">
+                <span class="input-hint"><kbd>Enter</kbd> to send · <kbd>Shift + Enter</kbd> for a new line</span>
+                <span class="composer-note">Attach files for grounded answers and citations</span>
+              </div>
+            </form>
+            <p class="disclaimer">
+              Without an attachment, answers use general AI knowledge. With files,
+              relevant excerpts are sent to Groq for grounded responses.
+            </p>
+          </div>
+        </section>
+      </main>
+    </div>
+    <dialog class="settings-dialog" id="settings-dialog">
+      <form method="dialog">
+        <div class="settings-dialog-heading">
+          <div>
+            <p class="welcome-eyebrow">PREFERENCES</p>
+            <h2>Settings</h2>
+          </div>
+          <button class="settings-close" type="submit" aria-label="Close settings">×</button>
+        </div>
+        <label class="theme-setting" for="theme-setting">
+          <span>
+            <strong>Dark theme</strong>
+            <small>Use a darker appearance for this device.</small>
+          </span>
+          <input id="theme-setting" type="checkbox" />
+        </label>
+      </form>
+    </dialog>
+  </body>
+</html>
