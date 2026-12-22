@@ -7,7 +7,7 @@ python-multipart
 PyMuPDF
 pytesseract
 Pillow
-sentence-transformers
+fastembed
 faiss-cpu
 numpy
 argon2-cffi

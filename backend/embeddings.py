@@ -1,9 +1,10 @@
+
 import logging
 import time
 from functools import lru_cache
 
 import numpy as np
-from sentence_transformers import SentenceTransformer
+from fastembed import TextEmbedding
 
 from settings import EMBEDDING_MODEL
 
@@ -11,54 +12,61 @@ logger = logging.getLogger(__name__)
 
 
 class EmbeddingError(Exception):
-    """Raised when the configured embedding model cannot create vectors."""
+    """Raised when the embedding model cannot create vectors."""
 
 
-@lru_cache(maxsize=2)
-def _load_model(model_name: str) -> SentenceTransformer:
+@lru_cache(maxsize=1)
+def _load_model(model_name: str) -> TextEmbedding:
     started_at = time.perf_counter()
     try:
-        return SentenceTransformer(model_name)
-    except (ImportError, OSError, RuntimeError, ValueError, ConnectionError) as error:
+        return TextEmbedding(model_name=model_name)
+    except Exception as error:
         raise EmbeddingError(
-            f"The embedding model '{model_name}' could not be loaded. "
-            "Check the model setting and internet access."
+            f"Could not load embedding model: {model_name}"
         ) from error
     finally:
         logger.info(
-            "PDF stage=embedding_model_load model=%s duration_ms=%.1f",
-            model_name,
+            "Embedding model load: %.1f ms",
             (time.perf_counter() - started_at) * 1000,
         )
 
 
 def embed_texts(
-    texts: list[str], model_name: str = EMBEDDING_MODEL
+    texts: list[str],
+    model_name: str = EMBEDDING_MODEL,
 ) -> np.ndarray:
     if not texts:
         raise EmbeddingError("There is no text to embed.")
 
-    generation_started_at = time.perf_counter()
+    started_at = time.perf_counter()
+
     try:
-        vectors = _load_model(model_name).encode(
-            texts,
-            convert_to_numpy=True,
-            normalize_embeddings=True,
-            show_progress_bar=False,
-        )
-    except EmbeddingError:
-        raise
-    except (OSError, RuntimeError, ValueError) as error:
-        raise EmbeddingError("The embedding model could not encode the text.") from error
-    finally:
-        logger.info(
-            "PDF stage=embedding_generation model=%s texts=%d duration_ms=%.1f",
-            model_name,
-            len(texts),
-            (time.perf_counter() - generation_started_at) * 1000,
+        model = _load_model(model_name)
+        vectors = np.asarray(
+            list(model.embed(texts, batch_size=16)),
+            dtype=np.float32,
         )
 
-    vectors = np.asarray(vectors, dtype=np.float32)
-    if vectors.ndim != 2 or vectors.shape[0] != len(texts) or vectors.shape[1] == 0:
+        # Normalize vectors for FAISS inner-product similarity search.
+        norms = np.linalg.norm(vectors, axis=1, keepdims=True)
+        vectors = vectors / np.maximum(norms, 1e-12)
+
+    except Exception as error:
+        raise EmbeddingError(
+            "The embedding model could not encode the text."
+        ) from error
+
+    logger.info(
+        "Embedding generation: %d texts, %.1f ms",
+        len(texts),
+        (time.perf_counter() - started_at) * 1000,
+    )
+
+    if (
+        vectors.ndim != 2
+        or vectors.shape[0] != len(texts)
+        or vectors.shape[1] != 384
+    ):
         raise EmbeddingError("The embedding model returned invalid vectors.")
+
     return vectors
